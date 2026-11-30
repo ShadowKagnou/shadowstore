@@ -797,6 +797,34 @@ function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function setupStageParticles() {
+    const container = document.getElementById('stageParticles');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const total = 38;
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < total; i++) {
+        const dot = document.createElement('span');
+        const size = (1.8 + Math.random() * 2.8).toFixed(1);
+        const variant = i % 5 === 0 ? 'bright' : (i % 3 === 0 ? 'soft' : '');
+        dot.className = variant ? `spark ${variant}` : 'spark';
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(3 + Math.random() * 94).toFixed(2)}%`;
+        dot.style.top = `${(4 + Math.random() * 92).toFixed(2)}%`;
+        dot.style.setProperty('--dur', `${(3.6 + Math.random() * 4.4).toFixed(2)}s`);
+        dot.style.setProperty('--delay', `${(-Math.random() * 6).toFixed(2)}s`);
+        dot.style.setProperty('--dx', `${((Math.random() - 0.5) * 22).toFixed(1)}px`);
+        dot.style.setProperty('--dy', `${(-8 - Math.random() * 16).toFixed(1)}px`);
+        dot.style.setProperty('--max-op', (0.55 + Math.random() * 0.45).toFixed(2));
+        frag.appendChild(dot);
+    }
+
+    container.appendChild(frag);
+}
+
 function setupMicroInteractions() {
     const header = document.querySelector('.store-header');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
@@ -818,6 +846,7 @@ function setupMicroInteractions() {
         }
     });
 
+    setupStageParticles();
     syncSearchBoxState();
     requestAnimationFrame(() => updateCategoryIndicator());
 }

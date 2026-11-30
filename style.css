@@ -208,9 +208,19 @@ body {
 }
 
 @keyframes gentleWiggle {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-14deg) scale(1.1); }
-    60% { transform: rotate(12deg) scale(1.1); }
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-14deg) scale(1.1);
+    }
+
+    60% {
+        transform: rotate(12deg) scale(1.1);
+    }
 }
 
 .category-nav {
@@ -279,7 +289,217 @@ body {
     transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s ease;
 }
 
+.product-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 460px;
+}
+
+.stage-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    user-select: none;
+}
+
+.stage-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 38px 38px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+}
+
+.stage-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.45;
+    will-change: transform;
+}
+
+.stage-orb.orb-1 {
+    width: 380px;
+    height: 380px;
+    top: -60px;
+    left: 12%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 70%);
+    animation: orbDriftA 14s ease-in-out infinite alternate;
+}
+
+.stage-orb.orb-2 {
+    width: 420px;
+    height: 420px;
+    bottom: -90px;
+    right: 10%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+    animation: orbDriftB 18s ease-in-out infinite alternate;
+}
+
+@keyframes orbDriftA {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(40px, 30px) scale(1.12);
+    }
+}
+
+@keyframes orbDriftB {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(-45px, -25px) scale(1.1);
+    }
+}
+
+.stage-particles {
+    position: absolute;
+    inset: 0;
+}
+
+.spark {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 7px rgba(255, 255, 255, 0.8), 0 0 14px rgba(125, 211, 252, 0.45);
+    animation: sparkTwinkle var(--dur, 5.5s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform, opacity;
+}
+
+.spark.soft {
+    background: rgba(226, 232, 240, 0.72);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+}
+
+.spark.bright {
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 18px rgba(56, 189, 248, 0.65);
+}
+
+@keyframes sparkTwinkle {
+
+    0%,
+    100% {
+        opacity: 0.12;
+        transform: translate(0, 0) scale(0.7);
+    }
+
+    50% {
+        opacity: var(--max-op, 0.9);
+        transform: translate(var(--dx, 6px), var(--dy, -14px)) scale(1.3);
+    }
+}
+
+.stage-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    animation: watermarkFloat 9s ease-in-out infinite;
+}
+
+@keyframes watermarkFloat {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) translateY(0px);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) translateY(-8px);
+    }
+}
+
+.watermark-emblem {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.watermark-ring {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(56, 189, 248, 0.22);
+    animation: spinSlow 36s linear infinite;
+}
+
+.watermark-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(96, 165, 250, 0.12);
+    box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.08);
+    animation: spinSlowReverse 52s linear infinite;
+}
+
+@keyframes spinSlow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes spinSlowReverse {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+.watermark-logo {
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0.13;
+    filter: saturate(0.85) drop-shadow(0 0 28px rgba(56, 189, 248, 0.35));
+    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.2) 85%, transparent 100%);
+    mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.2) 85%, transparent 100%);
+}
+
+.watermark-brand {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: rgba(148, 163, 184, 0.12);
+    text-indent: 8px;
+    line-height: 1;
+}
+
+.watermark-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: rgba(56, 189, 248, 0.16);
+    text-indent: 5px;
+}
+
 .product-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 20px;
@@ -294,7 +514,9 @@ body {
     --ry: 0deg;
     --lift: 0px;
     --scale: 1;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, rgba(19, 27, 44, 0.95) 100%);
+    background: linear-gradient(180deg, rgba(24, 34, 54, 0.84) 0%, rgba(15, 23, 42, 0.92) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(148, 163, 184, 0.14);
     border-radius: 12px;
     padding: 14px;
@@ -316,6 +538,7 @@ body {
         opacity: 0;
         translate: 0 18px;
     }
+
     to {
         opacity: 1;
         translate: 0 0;
@@ -342,20 +565,21 @@ body {
     width: 27px;
     height: 27px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    border: 1.5px solid rgba(56, 189, 248, 0.75);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(56, 189, 248, 0.22);
     background: #1e293b;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 5;
-    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     flex-shrink: 0;
 }
 
 .product-card:hover .card-brand-logo {
     transform: scale(1.18) rotate(8deg);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    border-color: #7dd3fc;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(56, 189, 248, 0.4);
 }
 
 .card-brand-img {
@@ -480,8 +704,15 @@ body {
 }
 
 @keyframes emptyFloat {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-6px) rotate(-6deg); }
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-6px) rotate(-6deg);
+    }
 }
 
 .empty-state-text {
@@ -635,7 +866,7 @@ body {
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.2s ease;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
 .carousel-slide.active-slide:hover::after {
@@ -849,7 +1080,7 @@ body {
     left: -75%;
     width: 50%;
     height: 100%;
-    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.18), transparent);
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.18), transparent);
     transform: skewX(-20deg);
     transition: left 0.5s ease;
     pointer-events: none;
@@ -912,10 +1143,12 @@ body {
         transform: scale(0.96);
         opacity: 0.75;
     }
+
     70% {
         transform: scale(1.16);
         opacity: 0;
     }
+
     100% {
         transform: scale(1.16);
         opacity: 0;
@@ -991,8 +1224,15 @@ body {
 }
 
 @keyframes badgeShimmer {
-    0%, 60% { left: -100%; }
-    100% { left: 160%; }
+
+    0%,
+    60% {
+        left: -100%;
+    }
+
+    100% {
+        left: 160%;
+    }
 }
 
 .profile-tagline {
@@ -1040,10 +1280,21 @@ body {
     animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.modal-overlay.is-open .profile-bio-item:nth-child(1) { animation-delay: 80ms; }
-.modal-overlay.is-open .profile-bio-item:nth-child(2) { animation-delay: 130ms; }
-.modal-overlay.is-open .profile-bio-item:nth-child(3) { animation-delay: 180ms; }
-.modal-overlay.is-open .profile-bio-item:nth-child(4) { animation-delay: 230ms; }
+.modal-overlay.is-open .profile-bio-item:nth-child(1) {
+    animation-delay: 80ms;
+}
+
+.modal-overlay.is-open .profile-bio-item:nth-child(2) {
+    animation-delay: 130ms;
+}
+
+.modal-overlay.is-open .profile-bio-item:nth-child(3) {
+    animation-delay: 180ms;
+}
+
+.modal-overlay.is-open .profile-bio-item:nth-child(4) {
+    animation-delay: 230ms;
+}
 
 @keyframes itemSlideIn {
     to {
@@ -1115,10 +1366,21 @@ body {
     animation: descFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.modal-overlay.is-open .sosmed-card:nth-child(1) { animation-delay: 140ms; }
-.modal-overlay.is-open .sosmed-card:nth-child(2) { animation-delay: 190ms; }
-.modal-overlay.is-open .sosmed-card:nth-child(3) { animation-delay: 240ms; }
-.modal-overlay.is-open .sosmed-card:nth-child(4) { animation-delay: 290ms; }
+.modal-overlay.is-open .sosmed-card:nth-child(1) {
+    animation-delay: 140ms;
+}
+
+.modal-overlay.is-open .sosmed-card:nth-child(2) {
+    animation-delay: 190ms;
+}
+
+.modal-overlay.is-open .sosmed-card:nth-child(3) {
+    animation-delay: 240ms;
+}
+
+.modal-overlay.is-open .sosmed-card:nth-child(4) {
+    animation-delay: 290ms;
+}
 
 .sosmed-card:hover {
     transform: translateY(-3px) scale(1.02);
@@ -1390,8 +1652,15 @@ body {
 }
 
 @keyframes imgZoomIn {
-    from { transform: scale(0.88); opacity: 0; }
-    to   { transform: scale(1);    opacity: 1; }
+    from {
+        transform: scale(0.88);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 .img-lightbox-counter {
@@ -1476,13 +1745,21 @@ body {
         max-width: 96vw;
         max-height: 78vh;
     }
+
     .img-lightbox-nav {
         width: 40px;
         height: 40px;
         font-size: 24px;
     }
-    .img-lightbox-prev { left: 8px; }
-    .img-lightbox-next { right: 8px; }
+
+    .img-lightbox-prev {
+        left: 8px;
+    }
+
+    .img-lightbox-next {
+        right: 8px;
+    }
+
     .img-lightbox-close {
         top: 12px;
         right: 12px;
@@ -1533,6 +1810,28 @@ body {
         padding: 12px 10px;
     }
 
+    .watermark-emblem {
+        width: 175px;
+        height: 175px;
+    }
+
+    .watermark-logo {
+        width: 125px;
+        height: 125px;
+    }
+
+    .watermark-brand {
+        font-size: 17px;
+        letter-spacing: 5px;
+        text-indent: 5px;
+    }
+
+    .watermark-sub {
+        font-size: 8.5px;
+        letter-spacing: 3px;
+        text-indent: 3px;
+    }
+
     .product-card {
         padding: 10px;
         border-radius: 8px;
@@ -1549,7 +1848,7 @@ body {
         height: 17px;
         top: 6px;
         right: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        border: 1px solid rgba(56, 189, 248, 0.8);
     }
 
     .product-title {
@@ -1705,6 +2004,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {

@@ -39,8 +39,28 @@
             <span class="category-indicator" id="categoryIndicator" aria-hidden="true"></span>
         </nav>
 
-        <main class="product-grid" id="productGrid">
-        </main>
+        <section class="product-stage">
+            <div class="stage-backdrop" aria-hidden="true">
+                <div class="stage-grid"></div>
+                <div class="stage-orb orb-1"></div>
+                <div class="stage-orb orb-2"></div>
+
+                <div class="stage-particles" id="stageParticles"></div>
+
+                <div class="stage-watermark">
+                    <div class="watermark-emblem">
+                        <span class="watermark-ring"></span>
+                        <span class="watermark-ring-outer"></span>
+                        <img src="logoaplikasi/logotoko.png" alt="" class="watermark-logo">
+                    </div>
+                    <span class="watermark-brand">SHADOWSTORE</span>
+                    <span class="watermark-sub">DIGITAL CREATIVE STORE</span>
+                </div>
+            </div>
+
+            <main class="product-grid" id="productGrid">
+            </main>
+        </section>
     </div>
 
     <div id="productModal" class="modal-overlay" onclick="closeModalOnOutside(event)">
