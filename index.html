@@ -185,6 +185,17 @@
         </div>
     </div>
 
+    <!-- Image Fullscreen Lightbox -->
+    <div id="imageLightbox" class="img-lightbox-overlay" onclick="closeImageLightboxOnOutside(event)">
+        <button class="img-lightbox-close" onclick="closeImageLightbox()" title="Tutup (Esc)">&#x2715;</button>
+        <button class="img-lightbox-nav img-lightbox-prev" id="imgLightboxPrev" onclick="imageLightboxPrev()" title="Sebelumnya (←)">&#8249;</button>
+        <div class="img-lightbox-inner">
+            <img id="imageLightboxImg" src="" alt="Foto Produk Fullscreen" class="img-lightbox-image">
+            <div class="img-lightbox-counter" id="imgLightboxCounter">1 / 1</div>
+        </div>
+        <button class="img-lightbox-nav img-lightbox-next" id="imgLightboxNext" onclick="imageLightboxNext()" title="Berikutnya (→)">&#8250;</button>
+    </div>
+
     <script src="script.js"></script>
 </body>
 

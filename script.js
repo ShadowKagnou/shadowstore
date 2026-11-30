@@ -188,13 +188,14 @@ const daftarProduk = [
         harga: "Harga / Halaman",
         aplikasi: "word",
         gambar: [
-            ""
+            "lainnya/makalah.png"
         ],
         kategori: "lainnya",
         keterangan: [
             "✓ Joki Makalah Word",
             "✓ Rp.1.000 / Halaman (Materi Disediakan Customers)",
             "✓ Rp.2.000 / Halaman (Materi Kami Cari Sendiri)",
+            "✓ Rp.3.000 / Halaman (Materi dari Jurnal)",
             "✓ Revisi Hingga Puas (Rp.5.000 / revisi)",
             "✓ Cocok Untuk Tugas Sekolah, Kuliah, Dan Lainnya",
             "!!! FILE HASIL AKAN DIKIRIM SETELAH DILAKUKAN PEMBAYARAN !!!"
@@ -206,6 +207,10 @@ const daftarProduk = [
 let kategoriAktif = 'semua';
 let currentProduct = null;
 let currentSlideIndex = 0;
+
+// State untuk image lightbox fullscreen
+let imageLightboxIndex = 0;
+let imageLightboxSlides = [];
 
 function getProductSlides(produk) {
     if (!produk) return ["", "", ""];
@@ -239,7 +244,13 @@ function renderCarouselSlides() {
 
         slideDiv.onclick = (e) => {
             e.stopPropagation();
-            goToSlide(idx);
+            if (idx === currentSlideIndex && src && src.trim() !== '') {
+                // Gambar aktif diklik → buka fullscreen lightbox
+                openImageLightbox(idx);
+            } else {
+                // Gambar lain diklik → pindah ke slide itu
+                goToSlide(idx);
+            }
         };
         track.appendChild(slideDiv);
     });
@@ -372,12 +383,32 @@ function setupCarouselScroll() {
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
-        const lightbox = document.getElementById('logoLightbox');
+        const imgLightbox = document.getElementById('imageLightbox');
+        const logoLightbox = document.getElementById('logoLightbox');
         const productModal = document.getElementById('productModal');
         const profileModal = document.getElementById('profileModal');
 
+        // Image lightbox fullscreen mendapat prioritas pertama
+        if (imgLightbox && imgLightbox.classList.contains('active')) {
+            if (e.key === 'Escape') {
+                closeImageLightbox();
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                imageLightboxPrev();
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                imageLightboxNext();
+                return;
+            }
+            return;
+        }
+
         if (e.key === 'Escape') {
-            if (lightbox && lightbox.style.display === 'flex') {
+            if (logoLightbox && logoLightbox.style.display === 'flex') {
                 closeLogoLightbox();
                 return;
             }
@@ -591,6 +622,92 @@ function pesanViaWhatsApp(produk) {
         `Halo kak, aku mau pesan produk dari ShadowStore! 🛒\n\n*Nama Produk:* ${produk.nama}\n*Harga:* ${produk.harga}\n\nBoleh minta info lebih lanjut dan cara pemesanannya? Terima kasih! 😊`;
     const urlWA = `https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`;
     window.open(urlWA, '_blank');
+}
+
+// ===== IMAGE FULLSCREEN LIGHTBOX FUNCTIONS =====
+
+function openImageLightbox(startIndex) {
+    if (!currentProduct) return;
+    const slides = getProductSlides(currentProduct);
+    // Filter hanya slide yang punya gambar
+    imageLightboxSlides = slides.filter(src => src && src.trim() !== '');
+    if (imageLightboxSlides.length === 0) return;
+
+    // Cari index yang tepat berdasarkan src slide yang dipilih
+    const clickedSrc = slides[startIndex];
+    imageLightboxIndex = imageLightboxSlides.indexOf(clickedSrc);
+    if (imageLightboxIndex < 0) imageLightboxIndex = 0;
+
+    const lightbox = document.getElementById('imageLightbox');
+    if (!lightbox) return;
+
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    updateImageLightbox(false);
+}
+
+function closeImageLightbox() {
+    const lightbox = document.getElementById('imageLightbox');
+    if (!lightbox) return;
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function closeImageLightboxOnOutside(event) {
+    const inner = document.querySelector('.img-lightbox-inner');
+    const navBtns = document.querySelectorAll('.img-lightbox-nav');
+    const closeBtn = document.querySelector('.img-lightbox-close');
+    // Klik di luar gambar/tombol → tutup
+    if (event.target === document.getElementById('imageLightbox')) {
+        closeImageLightbox();
+    }
+}
+
+function updateImageLightbox(animate) {
+    const img = document.getElementById('imageLightboxImg');
+    const counter = document.getElementById('imgLightboxCounter');
+    const prevBtn = document.getElementById('imgLightboxPrev');
+    const nextBtn = document.getElementById('imgLightboxNext');
+    if (!img) return;
+
+    const total = imageLightboxSlides.length;
+
+    if (animate) {
+        img.classList.add('fade-out');
+        setTimeout(() => {
+            img.src = imageLightboxSlides[imageLightboxIndex];
+            img.classList.remove('fade-out');
+            // Re-trigger animation
+            img.style.animation = 'none';
+            img.offsetHeight; // reflow
+            img.style.animation = '';
+        }, 180);
+    } else {
+        img.src = imageLightboxSlides[imageLightboxIndex];
+    }
+
+    if (counter) counter.textContent = `${imageLightboxIndex + 1} / ${total}`;
+
+    if (prevBtn) {
+        prevBtn.classList.toggle('hidden', imageLightboxIndex <= 0);
+    }
+    if (nextBtn) {
+        nextBtn.classList.toggle('hidden', imageLightboxIndex >= total - 1);
+    }
+}
+
+function imageLightboxPrev() {
+    if (imageLightboxIndex > 0) {
+        imageLightboxIndex--;
+        updateImageLightbox(true);
+    }
+}
+
+function imageLightboxNext() {
+    if (imageLightboxIndex < imageLightboxSlides.length - 1) {
+        imageLightboxIndex++;
+        updateImageLightbox(true);
+    }
 }
 
 window.onload = () => {
