@@ -31,12 +31,21 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 16px 36px;
-    background-color: #f8fafc;
+    background-color: rgba(248, 250, 252, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid #e2e8f0;
     position: sticky;
     top: 0;
     z-index: 100;
     gap: 16px;
+    transition: box-shadow 0.3s ease, background-color 0.3s ease, padding 0.25s ease;
+}
+
+.store-header.scrolled {
+    background-color: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    border-bottom-color: rgba(226, 232, 240, 0.85);
 }
 
 .logo-area {
@@ -46,19 +55,18 @@ body {
     flex-shrink: 0;
     cursor: pointer;
     user-select: none;
-    padding: 4px 6px;
-    border-radius: 8px;
-    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    padding: 4px 8px;
+    border-radius: 10px;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, background-color 0.2s ease;
 }
 
 .logo-area:hover {
     transform: scale(1.03);
-    opacity: 0.92;
-    background-color: rgba(58, 123, 213, 0.06);
+    background-color: rgba(58, 123, 213, 0.08);
 }
 
 .logo-area:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
 }
 
 .logo-icon {
@@ -68,6 +76,12 @@ body {
     object-fit: cover;
     display: block;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.logo-area:hover .logo-icon {
+    transform: rotate(-8deg) scale(1.1);
+    box-shadow: 0 4px 14px rgba(58, 123, 213, 0.35);
 }
 
 .logo-text {
@@ -102,12 +116,13 @@ body {
     flex: 1;
     max-width: 480px;
     margin: 0 16px;
-    transition: all 0.2s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .search-box:focus-within {
     border-color: #0056b3;
-    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.12);
+    box-shadow: 0 4px 16px rgba(0, 86, 179, 0.14), 0 0 0 3px rgba(0, 86, 179, 0.12);
+    transform: translateY(-1px);
 }
 
 .search-box input {
@@ -130,10 +145,29 @@ body {
     color: #64748b;
     cursor: pointer;
     user-select: none;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, opacity 0.2s ease;
+}
+
+.search-box:focus-within .search-icon {
+    transform: scale(1.15) rotate(-8deg);
+    color: #0056b3;
+}
+
+.clear-icon {
+    opacity: 0;
+    transform: scale(0.5);
+    pointer-events: none;
+}
+
+.search-box.has-text .clear-icon {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
 }
 
 .clear-icon:hover {
     color: #ef4444;
+    transform: scale(1.2) rotate(90deg);
 }
 
 .contact-btn {
@@ -148,23 +182,37 @@ body {
     gap: 6px;
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(37, 211, 102, 0.2);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease;
+    box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
 }
 
 .contact-btn:hover {
     background-color: #1ebe5d;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+}
+
+.contact-btn:hover .whatsapp-icon {
+    display: inline-block;
+    animation: gentleWiggle 0.45s ease;
 }
 
 .contact-btn:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.96);
+}
+
+@keyframes gentleWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-14deg) scale(1.1); }
+    60% { transform: rotate(12deg) scale(1.1); }
 }
 
 .category-nav {
     display: flex;
     align-items: center;
+    position: relative;
     width: 100%;
     padding: 0 36px;
     border-bottom: 1.5px solid #e2e8f0;
@@ -184,28 +232,46 @@ body {
     background: transparent;
     border: none;
     border-bottom: 2.5px solid transparent;
-    border-radius: 0;
+    border-radius: 6px 6px 0 0;
     font-size: 13.5px;
     color: #475569;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    padding: 10px 4px;
-    transition: all 0.2s ease;
+    padding: 10px 6px;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
     flex-shrink: 0;
 }
 
 .cat-btn:hover {
     color: #0056b3;
-    background-color: transparent;
+    background-color: rgba(0, 86, 179, 0.05);
+}
+
+.cat-btn:active {
+    transform: scale(0.96);
 }
 
 .cat-btn.active {
     color: #0056b3;
     background-color: transparent;
-    border-bottom: 2.5px solid #0056b3;
+    border-bottom-color: transparent;
     font-weight: 700;
     box-shadow: none;
+}
+
+.category-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, #3a7bd5, #0056b3);
+    border-radius: 3px 3px 0 0;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s ease;
 }
 
 .product-grid {
@@ -219,21 +285,48 @@ body {
 }
 
 .product-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    --scale: 1;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 14px;
     text-align: center;
     cursor: pointer;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)) scale(var(--scale));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+    will-change: transform;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        translate: 0 18px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
 }
 
 .product-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
-    border-color: #cbd5e1;
+    --lift: -6px;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(58, 123, 213, 0.16);
+    border-color: #93c5fd;
+}
+
+.product-card:active {
+    --lift: -2px;
+    --scale: 0.97;
+    transition-duration: 0.1s;
 }
 
 .card-brand-logo {
@@ -250,12 +343,12 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 5;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
     flex-shrink: 0;
 }
 
 .product-card:hover .card-brand-logo {
-    transform: scale(1.12);
+    transform: scale(1.18) rotate(8deg);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
@@ -284,31 +377,51 @@ body {
     justify-content: center;
     align-items: center;
     margin-bottom: 12px;
-    overflow: visible;
-
+    overflow: hidden;
     position: relative;
-    clip-path: none;
+}
+
+.product-img-box::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+    transform: skewX(-20deg);
+    transition: left 0.65s ease;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.product-card:hover .product-img-box::after {
+    left: 140%;
 }
 
 .product-img-box .product-img {
     border-radius: 8px;
-    overflow: hidden;
 }
 
 .product-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.35s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-card:hover .product-img {
-    transform: scale(1.04);
+    transform: scale(1.07);
 }
 
 .cart-icon {
     font-size: 32px;
     color: #94a3b8;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.product-card:hover .cart-icon {
+    transform: scale(1.15) rotate(-6deg);
 }
 
 .product-title {
@@ -321,6 +434,11 @@ body {
     -webkit-box-orient: vertical;
     overflow: hidden;
     line-height: 1.35;
+    transition: color 0.2s ease;
+}
+
+.product-card:hover .product-title {
+    color: #0056b3;
 }
 
 .product-price {
@@ -328,6 +446,61 @@ body {
     font-weight: 700;
     color: #0056b3;
     margin-top: auto;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.product-card:hover .product-price {
+    transform: scale(1.05);
+    color: #2563eb;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 54px 20px;
+    color: #64748b;
+    animation: cardEnter 0.35s ease both;
+}
+
+.empty-state-icon {
+    font-size: 38px;
+    margin-bottom: 10px;
+    animation: emptyFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes emptyFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-6deg); }
+}
+
+.empty-state-text {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 14px;
+}
+
+.empty-reset-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0056b3;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.empty-reset-btn:hover {
+    background: #0056b3;
+    color: #ffffff;
+    border-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.25);
 }
 
 .modal-overlay {
@@ -337,12 +510,23 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(15, 23, 42, 0.7);
-    backdrop-filter: blur(5px);
+    background-color: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     justify-content: center;
     align-items: center;
     z-index: 1000;
     padding: 16px;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+}
+
+.modal-overlay.is-open {
+    opacity: 1;
+}
+
+.modal-overlay.is-closing {
+    opacity: 0;
 }
 
 .modal-card {
@@ -358,6 +542,20 @@ body {
     color: #ffffff;
     position: relative;
     border: 1px solid rgba(255, 255, 255, 0.08);
+    transform: scale(0.9) translateY(18px);
+    opacity: 0;
+    transition: transform 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.24s ease;
+}
+
+.modal-overlay.is-open .modal-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.modal-overlay.is-closing .modal-card {
+    transform: scale(0.94) translateY(10px);
+    opacity: 0;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .modal-header-text {
@@ -493,7 +691,7 @@ body {
     transform: translateY(-50%);
     background: rgba(0, 0, 0, 0.6);
     color: #ffffff;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     width: 38px;
     height: 38px;
     border-radius: 50%;
@@ -504,11 +702,16 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 10;
-    transition: opacity 0.25s ease, background 0.2s ease;
+    transition: opacity 0.25s ease, background 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .carousel-btn:hover {
     background: rgba(0, 0, 0, 0.9);
+    transform: translateY(-50%) scale(1.12);
+}
+
+.carousel-btn:active {
+    transform: translateY(-50%) scale(0.92);
 }
 
 .prev-btn {
@@ -534,12 +737,17 @@ body {
     border-radius: 50%;
     background: #475569;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, transform 0.2s ease;
+}
+
+.carousel-dot:hover {
+    background: #94a3b8;
+    transform: scale(1.25);
 }
 
 .carousel-dot.active {
     background: #38bdf8;
-    width: 18px;
+    width: 20px;
     border-radius: 4px;
 }
 
@@ -559,11 +767,23 @@ body {
     cursor: pointer;
     line-height: 1;
     padding: 4px;
-    transition: color 0.2s;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
 }
 
 .modal-close:hover {
     color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+    transform: rotate(90deg) scale(1.1);
+}
+
+.modal-close:active {
+    transform: rotate(90deg) scale(0.92);
 }
 
 .modal-descriptions {
@@ -578,6 +798,17 @@ body {
 
 .modal-descriptions p {
     line-height: 1.5;
+    opacity: 0;
+    translate: 0 8px;
+    animation: descFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+}
+
+@keyframes descFadeUp {
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
 }
 
 /* Tombol Pesan via WhatsApp di modal produk */
@@ -655,16 +886,41 @@ body {
     display: inline-block;
     border-radius: 50%;
     margin-bottom: 12px;
-    transition: transform 0.25s ease, filter 0.25s ease;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+}
+
+.profile-avatar-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid rgba(58, 123, 213, 0.5);
+    animation: avatarPulseRing 2.6s ease-out infinite;
+    pointer-events: none;
+}
+
+@keyframes avatarPulseRing {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.75;
+    }
+    70% {
+        transform: scale(1.16);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.16);
+        opacity: 0;
+    }
 }
 
 .profile-avatar-wrap:hover {
-    transform: scale(1.06);
+    transform: scale(1.08);
     filter: brightness(1.08);
 }
 
 .profile-avatar-wrap:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
 }
 
 .avatar-zoom-badge {
@@ -711,6 +967,24 @@ body {
     padding: 3px 12px;
     border-radius: 20px;
     margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-badge::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    animation: badgeShimmer 3.6s ease-in-out infinite;
+}
+
+@keyframes badgeShimmer {
+    0%, 60% { left: -100%; }
+    100% { left: 160%; }
 }
 
 .profile-tagline {
@@ -750,6 +1024,24 @@ body {
     display: flex;
     align-items: flex-start;
     gap: 10px;
+    opacity: 0;
+    translate: -8px 0;
+}
+
+.modal-overlay.is-open .profile-bio-item {
+    animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-overlay.is-open .profile-bio-item:nth-child(1) { animation-delay: 80ms; }
+.modal-overlay.is-open .profile-bio-item:nth-child(2) { animation-delay: 130ms; }
+.modal-overlay.is-open .profile-bio-item:nth-child(3) { animation-delay: 180ms; }
+.modal-overlay.is-open .profile-bio-item:nth-child(4) { animation-delay: 230ms; }
+
+@keyframes itemSlideIn {
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
 }
 
 .bio-icon {
@@ -801,18 +1093,35 @@ body {
     padding: 9px 11px;
     border-radius: 10px;
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     user-select: none;
+    opacity: 0;
+    translate: 0 10px;
 }
 
+.modal-overlay.is-open .sosmed-card {
+    animation: descFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-overlay.is-open .sosmed-card:nth-child(1) { animation-delay: 140ms; }
+.modal-overlay.is-open .sosmed-card:nth-child(2) { animation-delay: 190ms; }
+.modal-overlay.is-open .sosmed-card:nth-child(3) { animation-delay: 240ms; }
+.modal-overlay.is-open .sosmed-card:nth-child(4) { animation-delay: 290ms; }
+
 .sosmed-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
+}
+
+.sosmed-card:hover .sosmed-icon-wrap {
+    transform: scale(1.1) rotate(-4deg);
 }
 
 .sosmed-card:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.97);
 }
 
 .sosmed-card.wa-card:hover {
@@ -847,6 +1156,7 @@ body {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .wa-icon-wrap {
@@ -912,11 +1222,21 @@ body {
     height: 100%;
     background-color: rgba(10, 15, 26, 0.88);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     justify-content: center;
     align-items: center;
     z-index: 2000;
     padding: 20px;
-    animation: fadeIn 0.25s ease;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.lightbox-overlay.is-open {
+    opacity: 1;
+}
+
+.lightbox-overlay.is-closing {
+    opacity: 0;
 }
 
 .lightbox-card {
@@ -931,7 +1251,19 @@ body {
     align-items: center;
     position: relative;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-    animation: zoomIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    transform: scale(0.86);
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.22s ease;
+}
+
+.lightbox-overlay.is-open .lightbox-card {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.lightbox-overlay.is-closing .lightbox-card {
+    transform: scale(0.9);
+    opacity: 0;
 }
 
 .lightbox-img {
@@ -1294,5 +1626,81 @@ body {
     .product-grid {
         grid-template-columns: 1fr;
         gap: 10px;
+    }
+}
+
+/* ===== RIPPLE & FLOATING SCROLL-TO-TOP MICRO-INTERACTIONS ===== */
+.ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.38);
+    transform: scale(0);
+    animation: rippleSpread 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.cat-btn .ripple-effect,
+.product-card .ripple-effect {
+    background: rgba(58, 123, 213, 0.2);
+}
+
+@keyframes rippleSpread {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+.scroll-top-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(58, 123, 213, 0.25);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #0056b3;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    opacity: 0;
+    transform: translateY(16px) scale(0.8);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.scroll-top-btn.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.scroll-top-btn:hover {
+    background: #0056b3;
+    color: #ffffff;
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 10px 26px rgba(0, 86, 179, 0.3);
+}
+
+.scroll-top-btn:active {
+    transform: scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

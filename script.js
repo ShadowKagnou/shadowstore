@@ -444,13 +444,20 @@ function tampilkanProduk(kategori = 'semua', kataKunci = '') {
     }
 
     if (hasil.length === 0) {
-        grid.innerHTML = '<p style="grid-column: span 3; text-align: center; color: #888; font-size: 13px; padding: 40px 0;">Tidak ada produk yang cocok ditemukan.</p>';
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <p class="empty-state-text">Tidak ada produk yang cocok ditemukan.</p>
+                <button class="empty-reset-btn" onclick="resetSemuaFilter()">Tampilkan Semua Produk</button>
+            </div>
+        `;
         return;
     }
 
-    hasil.forEach(produk => {
+    hasil.forEach((produk, idx) => {
         const card = document.createElement('div');
         card.className = 'product-card';
+        card.style.setProperty('--stagger', Math.min(idx, 10));
         card.onclick = () => openModal(produk.id);
 
         const thumbnail = Array.isArray(produk.gambar) && produk.gambar.length > 0 ? produk.gambar[0] : produk.gambar;
@@ -471,13 +478,46 @@ function tampilkanProduk(kategori = 'semua', kataKunci = '') {
             <div class="product-title">${produk.nama}</div>
             <div class="product-price">${produk.harga}</div>
         `;
+        attachCardTilt(card);
         grid.appendChild(card);
     });
+}
+
+function attachCardTilt(card) {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`);
+    });
+
+    card.addEventListener('mouseleave', () => {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+    });
+}
+
+function updateCategoryIndicator(activeBtn) {
+    const nav = document.getElementById('categoryNav');
+    const indicator = document.getElementById('categoryIndicator');
+    const targetBtn = activeBtn || (nav && nav.querySelector('.cat-btn.active'));
+    if (!nav || !indicator || !targetBtn) return;
+
+    const left = targetBtn.offsetLeft;
+    const width = targetBtn.offsetWidth;
+    indicator.style.width = `${width}px`;
+    indicator.style.transform = `translateX(${left}px)`;
+    indicator.style.opacity = '1';
 }
 
 function filterProduk(kategori, element) {
     document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
     element.classList.add('active');
+    updateCategoryIndicator(element);
 
     const searchInput = document.getElementById('searchInput');
     const keyword = searchInput ? searchInput.value : '';
@@ -485,7 +525,15 @@ function filterProduk(kategori, element) {
     tampilkanProduk(kategori, keyword);
 }
 
+function syncSearchBoxState() {
+    const input = document.getElementById('searchInput');
+    const searchBox = input ? input.closest('.search-box') : null;
+    if (!input || !searchBox) return;
+    searchBox.classList.toggle('has-text', input.value.trim().length > 0);
+}
+
 function cariProduk(kataKunci) {
+    syncSearchBoxState();
     tampilkanProduk(kategoriAktif, kataKunci);
 }
 
@@ -493,8 +541,43 @@ function resetCari() {
     const input = document.getElementById('searchInput');
     if (input) {
         input.value = '';
+        input.focus();
     }
+    syncSearchBoxState();
     tampilkanProduk(kategoriAktif, '');
+}
+
+function resetSemuaFilter() {
+    const input = document.getElementById('searchInput');
+    if (input) input.value = '';
+    syncSearchBoxState();
+    const firstBtn = document.querySelector('.cat-btn');
+    if (firstBtn) {
+        filterProduk('semua', firstBtn);
+    } else {
+        tampilkanProduk('semua', '');
+    }
+}
+
+function openAnimatedModal(overlay) {
+    if (!overlay) return;
+    clearTimeout(overlay._closeTimer);
+    overlay.classList.remove('is-closing');
+    overlay.style.display = 'flex';
+    // Trigger reflow so CSS transitions animate smoothly from initial state
+    overlay.offsetHeight;
+    overlay.classList.add('is-open');
+}
+
+function closeAnimatedModal(overlay) {
+    if (!overlay || overlay.style.display === 'none') return;
+    clearTimeout(overlay._closeTimer);
+    overlay.classList.remove('is-open');
+    overlay.classList.add('is-closing');
+    overlay._closeTimer = setTimeout(() => {
+        overlay.style.display = 'none';
+        overlay.classList.remove('is-closing');
+    }, 220);
 }
 
 function openModal(idProduk) {
@@ -515,13 +598,14 @@ function openModal(idProduk) {
     descContainer.innerHTML = '';
 
     if (produk.keterangan && produk.keterangan.length > 0) {
-        produk.keterangan.forEach(teks => {
+        produk.keterangan.forEach((teks, idx) => {
             const p = document.createElement('p');
+            p.style.setProperty('--i', idx);
             p.innerText = teks;
             descContainer.appendChild(p);
         });
     } else {
-        descContainer.innerHTML = '<p>Belum ada keterangan untuk produk ini.</p>';
+        descContainer.innerHTML = '<p style="--i: 0">Belum ada keterangan untuk produk ini.</p>';
     }
 
     // Tambahkan tombol pesan via WhatsApp
@@ -540,7 +624,7 @@ function openModal(idProduk) {
     };
     descContainer.appendChild(waBtn);
 
-    modal.style.display = 'flex';
+    openAnimatedModal(modal);
 
     requestAnimationFrame(() => {
         updateCarouselPosition(false);
@@ -548,37 +632,28 @@ function openModal(idProduk) {
 }
 
 function closeModal() {
-    const modal = document.getElementById('productModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
+    closeAnimatedModal(document.getElementById('productModal'));
 }
 
 function closeModalOnOutside(event) {
     const modal = document.getElementById('productModal');
     if (event.target === modal) {
-        modal.style.display = 'none';
+        closeAnimatedModal(modal);
     }
 }
 
 function openProfileModal() {
-    const modal = document.getElementById('profileModal');
-    if (modal) {
-        modal.style.display = 'flex';
-    }
+    openAnimatedModal(document.getElementById('profileModal'));
 }
 
 function closeProfileModal() {
-    const modal = document.getElementById('profileModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
+    closeAnimatedModal(document.getElementById('profileModal'));
 }
 
 function closeProfileModalOnOutside(event) {
     const modal = document.getElementById('profileModal');
     if (event.target === modal) {
-        modal.style.display = 'none';
+        closeAnimatedModal(modal);
     }
 }
 
@@ -590,23 +665,17 @@ function bukaSosmed(platform) {
 }
 
 function openLogoLightbox() {
-    const lightbox = document.getElementById('logoLightbox');
-    if (lightbox) {
-        lightbox.style.display = 'flex';
-    }
+    openAnimatedModal(document.getElementById('logoLightbox'));
 }
 
 function closeLogoLightbox() {
-    const lightbox = document.getElementById('logoLightbox');
-    if (lightbox) {
-        lightbox.style.display = 'none';
-    }
+    closeAnimatedModal(document.getElementById('logoLightbox'));
 }
 
 function closeLogoLightboxOnOutside(event) {
     const lightbox = document.getElementById('logoLightbox');
     if (event.target === lightbox) {
-        lightbox.style.display = 'none';
+        closeAnimatedModal(lightbox);
     }
 }
 
@@ -710,7 +779,51 @@ function imageLightboxNext() {
     }
 }
 
+function createRipple(event, target) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 0.6;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple-effect';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+    target.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+}
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setupMicroInteractions() {
+    const header = document.querySelector('.store-header');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    const updateScrollUI = () => {
+        const y = window.scrollY || document.documentElement.scrollTop;
+        if (header) header.classList.toggle('scrolled', y > 10);
+        if (scrollTopBtn) scrollTopBtn.classList.toggle('visible', y > 260);
+    };
+
+    window.addEventListener('scroll', updateScrollUI, { passive: true });
+    window.addEventListener('resize', () => updateCategoryIndicator());
+    updateScrollUI();
+
+    document.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('.contact-btn, .cat-btn, .wa-order-btn, .sosmed-card, .product-card');
+        if (target) {
+            createRipple(e, target);
+        }
+    });
+
+    syncSearchBoxState();
+    requestAnimationFrame(() => updateCategoryIndicator());
+}
+
 window.onload = () => {
     tampilkanProduk('semua');
     setupCarouselScroll();
+    setupMicroInteractions();
 };
